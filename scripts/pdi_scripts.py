@@ -45,8 +45,8 @@ class TrainSubcommand:
 
 @dataclass
 class PlotsSubcommand:
-    shap_batches: int = 1
-    shap_batch_size: int = 2
+    shap_batches: int = 10
+    shap_batch_size: int = 16
 
     def run(self):
         print("--- [PLOTS] Starting ---")
@@ -59,6 +59,7 @@ class PlotsSubcommand:
             print(f"Results directory not found: {results_dir}")
             return
 
+        eda_done = False
         for particle_dir in results_dir.iterdir():
             if not particle_dir.is_dir():
                 continue
@@ -76,7 +77,11 @@ class PlotsSubcommand:
                 "--shap-batches", str(self.shap_batches),
                 "--shap-batch-size", str(self.shap_batch_size)
             ]
+            if eda_done:
+                cmd.append("--skip-eda")
             subprocess.run(cmd, check=True, env=env, cwd=PROJECT_ROOT)
+            eda_done = True
+
 
 if __name__ == "__main__":
     subcommand = tyro.cli(

@@ -2,10 +2,8 @@
 #SBATCH -J alicetraint-worker
 #SBATCH -p dev
 #SBATCH -N 1
-#SBATCH --gres=gpu:1
-#SBATCH --mem=32G
+#SBATCH --mem=4G
 #SBATCH --time=1-00:00:00
-#SBATCH --signal=B:TERM@300
 #SBATCH -o alicetraint-worker-%j.out
 #SBATCH -e alicetraint-worker-%j.err
 
@@ -39,12 +37,5 @@ BIN=./bin/AliceTraINT_pidml_training_module
 
 sbatch --dependency=afterany:"${SLURM_JOB_ID}" "${SLURM_SUBMIT_DIR:-$PWD}/scripts/epn-worker.sbatch"
 
-source /etc/profile.d/modules.sh
-source /etc/profile.d/epn-modulepath.sh
-module load "${ALICETRAINT_PYTHON_MODULE:-Python/v3.10.19-7}"
-source .venv-rocm/bin/activate
-
-"${ALICETRAINT_ALIENV_BIN}" setenv "${ALICETRAINT_XJALIENFS_TAG}" -c alien-token-init
-"${ALICETRAINT_ALIENV_BIN}" setenv "${ALICETRAINT_O2PHYSICS_TAG}" -c make subsample
-
+unset ALICETRAINT_TASK_ID
 "$BIN"

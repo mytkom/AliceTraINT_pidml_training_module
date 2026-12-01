@@ -31,9 +31,15 @@ dataset_cache
 scripts/subsample
 
 .venv/
+.venv-rocm/
 bin/
 .epn-worker-stop
+.epn-worker.lock
+tasks/
 
 default_config.json
 training_runs/
 alicetraint-worker-*.err
+alicetraint-train-*.err
+
+
