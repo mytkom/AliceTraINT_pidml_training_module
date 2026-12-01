@@ -55,7 +55,18 @@ SUBSAMPLE_BIN="$DIR_THIS/subsample"
   "${INPUT_FILES[@]}" \
   2>&1 | tee "$LOG_FILE"
 
-# Second-pass by-events trim kept commented (same as upstream scripts).
+# Second pass: trim the DataFrame-level oversample (x DF_MULT) to exactly EV_NUMB events.
+if [ "$EV_NUMB" -gt 0 ]; then
+  TRIM_FILE="$(dirname "$OUTPUT_FILE")/${output_stem}-trim.tmp.root"
+  "$SUBSAMPLE_BIN" --by-events "$EV_NUMB" \
+    --tree-name "$OBS_TREE" \
+    "$TRIM_FILE" \
+    "$TMP_FILE" \
+    2>&1 | tee -a "$LOG_FILE"
+  [ -f "$TRIM_FILE" ] || die "Trim output missing: $TRIM_FILE"
+  mv -f -- "$TRIM_FILE" "$TMP_FILE"
+fi
+
 # Promote the temp output to the requested output path.
 [ -f "$TMP_FILE" ] || die "Subsample temp output missing: $TMP_FILE"
 mv -f -- "$TMP_FILE" "$OUTPUT_FILE"
